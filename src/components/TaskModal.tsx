@@ -5,6 +5,7 @@ import { useStore } from "@/src/lib/store";
 import type { Priority, Task } from "@/src/lib/types";
 import { PRIORITIES, cn, todayStr } from "@/src/lib/utils";
 import { Modal } from "./ui";
+import { useFeedback } from "./Feedback";
 
 interface Props {
   open: boolean;
@@ -30,6 +31,7 @@ function TaskForm({
   defaultPlanId,
 }: Omit<Props, "open">) {
   const { plans, addTask, updateTask } = useStore();
+  const { toast } = useFeedback();
   const [title, setTitle] = useState(task?.title ?? "");
   const [notes, setNotes] = useState(task?.notes ?? "");
   const [date, setDate] = useState(task?.date ?? defaultDate ?? todayStr());
@@ -52,6 +54,7 @@ function TaskForm({
     };
     if (task) updateTask(task.id, input);
     else addTask(input);
+    toast(task ? "تم حفظ التعديلات" : "تمت إضافة المهمة");
     onClose();
   };
 

@@ -11,6 +11,7 @@ import { EmptyState, PageHeader } from "@/src/components/ui";
 import { PlanModal } from "@/src/components/PlanModal";
 import { TaskModal } from "@/src/components/TaskModal";
 import { TaskItem } from "@/src/components/TaskItem";
+import { useFeedback } from "@/src/components/Feedback";
 
 const STATUS_LABEL = {
   active: { text: "نشطة", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" },
@@ -20,6 +21,19 @@ const STATUS_LABEL = {
 
 export default function PlansPage() {
   const { plans, tasks, deletePlan } = useStore();
+  const { confirm, toast } = useFeedback();
+
+  const onDeletePlan = async (plan: Plan) => {
+    const ok = await confirm({
+      title: "حذف الخطة؟",
+      message: `سيتم حذف «${plan.title}». مهامها ستبقى لكن بدون خطة.`,
+      confirmText: "حذف الخطة",
+      danger: true,
+    });
+    if (!ok) return;
+    deletePlan(plan.id);
+    toast("تم حذف الخطة");
+  };
   const [planModal, setPlanModal] = useState<{ open: boolean; plan?: Plan | null }>({ open: false });
   const [taskModal, setTaskModal] = useState<{ open: boolean; task?: Task | null; planId?: string }>({
     open: false,
@@ -83,9 +97,7 @@ export default function PlansPage() {
                       <button
                         className="icon-btn hover:text-rose-600! dark:hover:text-rose-400!"
                         aria-label="حذف"
-                        onClick={() => {
-                          if (confirm("حذف الخطة؟ (المهام ستبقى بدون خطة)")) deletePlan(plan.id);
-                        }}
+                        onClick={() => onDeletePlan(plan)}
                       >
                         <Trash2 size={15} />
                       </button>

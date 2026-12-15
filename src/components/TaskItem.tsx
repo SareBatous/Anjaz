@@ -4,6 +4,7 @@ import { Check, Clock, Pencil, Trash2 } from "lucide-react";
 import { useStore } from "@/src/lib/store";
 import type { Task } from "@/src/lib/types";
 import { cn, priorityMeta } from "@/src/lib/utils";
+import { useFeedback } from "./Feedback";
 
 export function TaskItem({
   task,
@@ -16,7 +17,20 @@ export function TaskItem({
 }) {
   const { plans, toggleTask, deleteTask } = useStore();
   const plan = plans.find((p) => p.id === task.planId);
+  const { confirm, toast } = useFeedback();
   const pr = priorityMeta(task.priority);
+
+  const onDelete = async () => {
+    const ok = await confirm({
+      title: "حذف المهمة؟",
+      message: `سيتم حذف «${task.title}» نهائياً.`,
+      confirmText: "حذف",
+      danger: true,
+    });
+    if (!ok) return;
+    deleteTask(task.id);
+    toast("تم حذف المهمة");
+  };
 
   return (
     <div
@@ -74,9 +88,7 @@ export function TaskItem({
           <Pencil size={15} />
         </button>
         <button
-          onClick={() => {
-            if (confirm("حذف هذه المهمة؟")) deleteTask(task.id);
-          }}
+          onClick={onDelete}
           className="icon-btn hover:text-rose-600! dark:hover:text-rose-400!"
           aria-label="حذف"
         >

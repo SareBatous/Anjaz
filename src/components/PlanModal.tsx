@@ -12,6 +12,7 @@ import {
   todayStr,
 } from "@/src/lib/utils";
 import { Modal } from "./ui";
+import { useFeedback } from "./Feedback";
 
 interface Props {
   open: boolean;
@@ -29,6 +30,7 @@ export function PlanModal({ open, onClose, plan }: Props) {
 
 function PlanForm({ plan, onClose }: { plan?: Plan | null; onClose: () => void }) {
   const { addPlan, updatePlan, plans } = useStore();
+  const { toast } = useFeedback();
   const [title, setTitle] = useState(plan?.title ?? "");
   const [description, setDescription] = useState(plan?.description ?? "");
   const [type, setType] = useState<PlanType>(plan?.type ?? "week");
@@ -51,6 +53,7 @@ function PlanForm({ plan, onClose }: { plan?: Plan | null; onClose: () => void }
     };
     if (plan) updatePlan(plan.id, input);
     else addPlan(input);
+    toast(plan ? "تم حفظ التعديلات" : "تم إنشاء الخطة");
     onClose();
   };
 

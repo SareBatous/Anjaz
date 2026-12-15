@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useStore } from "@/src/lib/store";
 import { cn, todayStr } from "@/src/lib/utils";
+import { SITE } from "@/src/lib/site";
 import { PageHeader } from "@/src/components/ui";
 import { ProgressRing } from "@/src/components/charts";
 import { TaskItem } from "@/src/components/TaskItem";
@@ -75,9 +76,9 @@ export default function FocusPage() {
 
   // عنوان التبويبة
   useEffect(() => {
-    document.title = running ? `${fmt(remaining)} — انجاز` : "انجاز — مخطط المهام";
+    document.title = running ? `${fmt(remaining)} — ${SITE.name}` : SITE.title;
     return () => {
-      document.title = "انجاز — مخطط المهام";
+      document.title = SITE.title;
     };
   }, [running, remaining]);
 

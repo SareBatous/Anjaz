@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Tajawal } from "next/font/google";
 import "./globals.css";
+import { SITE } from "@/src/lib/site";
 import { StoreProvider } from "@/src/lib/store";
 import { AppShell } from "@/src/components/AppShell";
+import { FeedbackProvider } from "@/src/components/Feedback";
 
 const font = Tajawal({
   subsets: ["arabic", "latin"],
@@ -11,8 +13,29 @@ const font = Tajawal({
 });
 
 export const metadata: Metadata = {
-  title: "انجاز",
-  description: "خطط أسبوعية وشهرية، مهام يومية، وتتبّع للتقدّم والإنجاز",
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: {
+    title: SITE.title,
+    description: SITE.description,
+    siteName: SITE.name,
+    locale: "ar",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+  ],
 };
 
 // يمنع وميض الوضع الفاتح قبل تحميل React
@@ -28,7 +51,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         <StoreProvider>
-          <AppShell>{children}</AppShell>
+          <FeedbackProvider>
+            <AppShell>{children}</AppShell>
+          </FeedbackProvider>
         </StoreProvider>
       </body>
     </html>

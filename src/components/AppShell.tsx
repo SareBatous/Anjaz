@@ -6,17 +6,18 @@ import { usePathname } from "next/navigation";
 import {
   Award,
   CalendarRange,
+  Check,
   Download,
   LayoutDashboard,
   ListChecks,
   RotateCcw,
-  Sparkles,
-  Star,
   Timer,
   Upload,
 } from "lucide-react";
 import { useStore } from "@/src/lib/store";
 import { cn } from "@/src/lib/utils";
+import { SITE } from "@/src/lib/site";
+import { useFeedback } from "./Feedback";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -29,6 +30,7 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { ready, exportJSON, importJSON, resetAll } = useStore();
+  const { confirm, toast } = useFeedback();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isActive = (href: string) =>
@@ -42,17 +44,27 @@ export function AppShell({ children }: { children: ReactNode }) {
     a.download = `flow-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    toast("تم تنزيل النسخة الاحتياطية");
   };
 
   const onImport = async (file?: File) => {
     if (!file) return;
     const ok = importJSON(await file.text());
-    if (!ok) alert("الملف غير صالح");
+    if (ok) toast("تم استيراد البيانات بنجاح");
+    else toast("الملف غير صالح أو تالف", "error");
     if (fileRef.current) fileRef.current.value = "";
   };
 
-  const onReset = () => {
-    if (confirm("سيتم حذف كل الخطط والمهام نهائياً. متأكد؟")) resetAll();
+  const onReset = async () => {
+    const ok = await confirm({
+      title: "مسح كل البيانات؟",
+      message: "سيتم حذف كل الخطط والمهام نهائياً ولا يمكن التراجع. ننصحك بأخذ نسخة احتياطية أولاً.",
+      confirmText: "نعم، امسح الكل",
+      danger: true,
+    });
+    if (!ok) return;
+    resetAll();
+    toast("تم مسح كل البيانات", "info");
   };
 
   return (
@@ -61,12 +73,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-slate-200 bg-white p-4 md:flex dark:border-slate-800 dark:bg-slate-900">
         <Link href="/" className="mb-8 flex items-center gap-3 px-2 pt-2">
           <span className="grid size-10 place-items-center rounded-xl bg-indigo-600 text-white">
-            <Award size={20} />
+            <Award size={22} strokeWidth={3} />
           </span>
           <span>
-            <span className="block text-lg font-bold leading-tight">انجاز</span>
+            <span className="block text-lg font-bold leading-tight">{SITE.name}</span>
             <span className="block text-xs text-slate-500 dark:text-slate-400">
-              نظّم وقتك بذكاء
+              {SITE.tagline}
             </span>
           </span>
         </Link>
@@ -117,9 +129,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-900/90">
         <Link href="/" className="flex items-center gap-2 font-bold">
           <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-white">
-            <Sparkles size={16} />
+            <Check size={18} strokeWidth={3} />
           </span>
-          انجاز
+          {SITE.name}
         </Link>
         <ThemeToggle />
       </header>
