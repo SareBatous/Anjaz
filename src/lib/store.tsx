@@ -30,6 +30,9 @@ interface Store extends AppData {
   addTask: (input: TaskInput) => void;
   updateTask: (id: string, input: TaskInput) => void;
   deleteTask: (id: string) => void;
+  deleteTasks: (ids: string[]) => void;
+  restoreTasks: (tasks: Task[]) => void;
+  completeTasks: (ids: string[]) => void;
   toggleTask: (id: string) => void;
   addFocusSession: () => void;
   exportJSON: () => string;
@@ -62,6 +65,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        // التحميل داخل effect ضروري: القراءة المباشرة وقت العرض تسبب اختلاف hydration
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (isValid(parsed)) setData({ ...EMPTY, ...parsed });
       }
     } catch {
@@ -132,6 +137,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== id) }));
   }, []);
 
+  const deleteTasks = useCallback((ids: string[]) => {
+    const set = new Set(ids);
+    setData((d) => ({ ...d, tasks: d.tasks.filter((t) => !set.has(t.id)) }));
+  }, []);
+
+  // إرجاع مهام محذوفة (للتراجع)
+  const restoreTasks = useCallback((restored: Task[]) => {
+    setData((d) => {
+      const existing = new Set(d.tasks.map((t) => t.id));
+      return { ...d, tasks: [...restored.filter((t) => !existing.has(t.id)), ...d.tasks] };
+    });
+  }, []);
+
+  const completeTasks = useCallback((ids: string[]) => {
+    const set = new Set(ids);
+    const day = todayStr();
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.map((t) =>
+        set.has(t.id) && !t.done ? { ...t, done: true, completedDate: day } : t
+      ),
+    }));
+  }, []);
+
   const toggleTask = useCallback((id: string) => {
     setData((d) => ({
       ...d,
@@ -175,64 +204,67 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const now = new Date().toISOString();
     const weekPlan: Plan = {
       id: uid(),
-      title: "أسبوع التركيز على المشروع",
-      description: "إنهاء الواجهة الأمامية وكتابة الاختبارات",
+      title: "أسبوع الالتزام",
+      description: "الحفاظ على الرياضة والدراسة يومياً",
       type: "week",
       startDate: addDays(today, -3),
       endDate: planEndDate(addDays(today, -3), "week"),
-      color: "#6366f1",
+      color: "#10b981",
       createdAt: now,
     };
     const monthPlan: Plan = {
       id: uid(),
-      title: "خطة تعلّم Payload CMS",
-      description: "بناء 5 مواقع تدريبية خلال شهر",
+      title: "خطة الدراسة الشهرية",
+      description: "تطوير مهارات البرمجة ومراجعة الفيزياء",
       type: "month",
       startDate: addDays(today, -14),
       endDate: planEndDate(addDays(today, -14), "month"),
-      color: "#10b981",
+      color: "#6366f1",
       createdAt: now,
     };
-    const titles = [
-      "مراجعة الدروس",
-      "كتابة كود المكوّنات",
-      "حل تمارين تطبيقية",
-      "تصميم الواجهة في Figma",
-      "قراءة التوثيق",
-      "إصلاح الأخطاء",
-      "تمرين رياضي",
+
+    // ثلاث مهام ثابتة كل يوم
+    const daily: {
+      title: string;
+      planId: string;
+      priority: Priority;
+      estimateMin: number;
+    }[] = [
+      { title: "ممارسة الرياضة", planId: weekPlan.id, priority: "medium", estimateMin: 45 },
+      { title: "دراسة برمجة", planId: monthPlan.id, priority: "high", estimateMin: 90 },
+      { title: "دراسة ومراجعة فيزياء", planId: monthPlan.id, priority: "high", estimateMin: 60 },
     ];
-    const prios: Priority[] = ["high", "medium", "low"];
-    const tasks: Task[] = [];
-    let seed = 7;
+
+    let seed = 11;
     const rnd = () => {
       seed = (seed * 9301 + 49297) % 233280;
       return seed / 233280;
     };
-    for (let i = -13; i <= 3; i++) {
+
+    const tasks: Task[] = [];
+    for (let i = -2; i <= 0; i++) {
       const date = addDays(today, i);
-      const count = 2 + Math.floor(rnd() * 3);
-      for (let k = 0; k < count; k++) {
-        const past = date < today;
-        const done = past ? rnd() > 0.3 : date === today && k === 0;
+      daily.forEach((item, k) => {
+        const done = date < today ? rnd() > 0.28 : date === today && k === 0;
         tasks.push({
           id: uid(),
-          title: titles[Math.floor(rnd() * titles.length)],
+          title: item.title,
           notes: "",
           date,
-          planId: rnd() > 0.5 ? weekPlan.id : monthPlan.id,
-          priority: prios[Math.floor(rnd() * 3)],
-          estimateMin: [25, 45, 60, null][Math.floor(rnd() * 4)],
+          planId: item.planId,
+          priority: item.priority,
+          estimateMin: item.estimateMin,
           done,
           completedDate: done ? date : null,
           createdAt: now,
         });
-      }
+      });
     }
+
     setData({
       plans: [weekPlan, monthPlan],
       tasks,
-      focus: { [addDays(today, -1)]: 3, [today]: 1 },
+      focus: { [addDays(today, -2)]: 2, [addDays(today, -1)]: 3, [today]: 1 },
     });
   }, []);
 
@@ -246,6 +278,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addTask,
       updateTask,
       deleteTask,
+      deleteTasks,
+      restoreTasks,
+      completeTasks,
       toggleTask,
       addFocusSession,
       exportJSON,
@@ -262,6 +297,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addTask,
       updateTask,
       deleteTask,
+      deleteTasks,
+      restoreTasks,
+      completeTasks,
       toggleTask,
       addFocusSession,
       exportJSON,

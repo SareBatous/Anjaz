@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { CheckCheck, ListChecks, Plus, Search, Trash2, X } from "lucide-react";
 import { useStore } from "@/src/lib/store";
 import type { Priority, Task } from "@/src/lib/types";
 import { PRIORITIES, addDays, cn, priorityRank, relDay, todayStr } from "@/src/lib/utils";
 import { EmptyState, PageHeader } from "@/src/components/ui";
 import { TaskItem } from "@/src/components/TaskItem";
 import { TaskModal } from "@/src/components/TaskModal";
+import { useFeedback } from "@/src/components/Feedback";
 
 type When = "all" | "today" | "week" | "overdue";
 type Status = "all" | "pending" | "done";
@@ -49,13 +50,18 @@ function Chip({
 }
 
 export default function TasksPage() {
-  const { tasks, plans } = useStore();
+  const { tasks, plans, deleteTasks, restoreTasks, completeTasks } = useStore();
+  const { confirm, toast } = useFeedback();
   const [modal, setModal] = useState<{ open: boolean; task?: Task | null }>({ open: false });
   const [q, setQ] = useState("");
   const [when, setWhen] = useState<When>("all");
   const [status, setStatus] = useState<Status>("all");
   const [planId, setPlanId] = useState("");
   const [priority, setPriority] = useState<"" | Priority>("");
+
+  // وضع التحديد المتعدد
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const today = todayStr();
 
@@ -91,15 +97,89 @@ export default function TasksPage() {
 
   const total = groups.reduce((s, [, i]) => s + i.length, 0);
 
+  // التحديد الفعّال = المحدّد والظاهر حالياً فقط (حتى لا يُحذف شي مخفي بالفلاتر)
+  const visibleTasks = useMemo(() => groups.flatMap(([, items]) => items), [groups]);
+  const effective = useMemo(
+    () => visibleTasks.filter((t) => selected.has(t.id)),
+    [visibleTasks, selected]
+  );
+  const allSelected = total > 0 && effective.length === total;
+
+  const exitSelect = () => {
+    setSelectMode(false);
+    setSelected(new Set());
+  };
+
+  useEffect(() => {
+    if (!selectMode) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && exitSelect();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectMode]);
+
+  const toggleOne = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleMany = (ids: string[], on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
+      return next;
+    });
+
+  const bulkDelete = async () => {
+    const victims = effective;
+    if (!victims.length) return;
+    const ok = await confirm({
+      title: `حذف المهام المحددة (${victims.length})؟`,
+      message: "سيتم حذف المهام المحددة نهائياً، ويمكنك التراجع مباشرة بعد الحذف.",
+      confirmText: "حذف المحدد",
+      danger: true,
+    });
+    if (!ok) return;
+    deleteTasks(victims.map((t) => t.id));
+    exitSelect();
+    toast(`تم حذف ${victims.length} مهمة`, "success", {
+      label: "تراجع",
+      onClick: () => restoreTasks(victims),
+    });
+  };
+
+  const bulkComplete = () => {
+    const ids = effective.filter((t) => !t.done).map((t) => t.id);
+    if (!ids.length) {
+      toast("كل المهام المحددة منجزة أصلاً", "info");
+      return;
+    }
+    completeTasks(ids);
+    exitSelect();
+    toast(`تم إنجاز ${ids.length} مهمة`);
+  };
+
   return (
     <>
       <PageHeader
         title="المهام"
         subtitle={`${total} مهمة ضمن الفلاتر الحالية`}
         actions={
-          <button className="btn btn-primary" onClick={() => setModal({ open: true })}>
-            <Plus size={16} /> مهمة جديدة
-          </button>
+          <>
+            {total > 0 && (
+              <button
+                className={cn("btn", selectMode ? "btn-primary" : "btn-outline")}
+                onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}
+              >
+                <ListChecks size={16} /> {selectMode ? "إنهاء التحديد" : "تحديد"}
+              </button>
+            )}
+            <button className="btn btn-primary" onClick={() => setModal({ open: true })}>
+              <Plus size={16} /> مهمة جديدة
+            </button>
+          </>
         }
       />
 
@@ -155,28 +235,49 @@ export default function TasksPage() {
       </div>
 
       {groups.length ? (
-        <div className="space-y-5">
-          {groups.map(([date, items]) => (
-            <section key={date} className="card p-3 sm:p-4">
-              <h2
-                className={cn(
-                  "mb-2 px-2 text-sm font-bold",
-                  date === today && "text-indigo-600 dark:text-indigo-400",
-                  date < today && "text-slate-500"
-                )}
-              >
-                {relDay(date, today)}
-                <span className="ms-2 text-xs font-normal text-slate-400">
-                  {items.filter((i) => i.done).length}/{items.length}
-                </span>
-              </h2>
-              <div className="space-y-0.5">
-                {items.map((t) => (
-                  <TaskItem key={t.id} task={t} onEdit={(task) => setModal({ open: true, task })} />
-                ))}
-              </div>
-            </section>
-          ))}
+        <div className={cn("space-y-5", selectMode && "pb-24")}>
+          {groups.map(([date, items]) => {
+            const ids = items.map((i) => i.id);
+            const dayAll = ids.every((id) => selected.has(id));
+            return (
+              <section key={date} className="card p-3 sm:p-4">
+                <div className="mb-2 flex items-center justify-between px-2">
+                  <h2
+                    className={cn(
+                      "text-sm font-bold",
+                      date === today && "text-indigo-600 dark:text-indigo-400",
+                      date < today && "text-slate-500"
+                    )}
+                  >
+                    {relDay(date, today)}
+                    <span className="ms-2 text-xs font-normal text-slate-400">
+                      {items.filter((i) => i.done).length}/{items.length}
+                    </span>
+                  </h2>
+                  {selectMode && (
+                    <button
+                      onClick={() => toggleMany(ids, !dayAll)}
+                      className="cursor-pointer text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
+                      {dayAll ? "إلغاء تحديد اليوم" : "تحديد اليوم"}
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-0.5">
+                  {items.map((t) => (
+                    <TaskItem
+                      key={t.id}
+                      task={t}
+                      onEdit={(task) => setModal({ open: true, task })}
+                      selectMode={selectMode}
+                      selected={selected.has(t.id)}
+                      onToggleSelect={toggleOne}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       ) : (
         <EmptyState
@@ -188,6 +289,41 @@ export default function TasksPage() {
             </button>
           }
         />
+      )}
+
+      {/* شريط الإجراءات الجماعية */}
+      {selectMode && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 md:bottom-6 md:ps-64">
+          <div className="animate-pop card pointer-events-auto flex w-full max-w-2xl flex-wrap items-center gap-2 p-3 shadow-xl">
+            <span className="px-2 text-sm font-bold">
+              {effective.length ? `${effective.length} محدّدة` : "اختر مهام"}
+            </span>
+            <button
+              className="btn btn-ghost px-3 py-1.5 text-xs"
+              onClick={() => toggleMany(visibleTasks.map((t) => t.id), !allSelected)}
+            >
+              {allSelected ? "إلغاء تحديد الكل" : "تحديد الكل"}
+            </button>
+            <span className="flex-1" />
+            <button
+              className="btn btn-outline px-3 py-1.5 text-xs"
+              disabled={!effective.length}
+              onClick={bulkComplete}
+            >
+              <CheckCheck size={15} /> إنجاز
+            </button>
+            <button
+              className="btn bg-rose-600 px-3 py-1.5 text-xs text-white hover:bg-rose-500"
+              disabled={!effective.length}
+              onClick={bulkDelete}
+            >
+              <Trash2 size={15} /> حذف
+            </button>
+            <button className="icon-btn" onClick={exitSelect} aria-label="إنهاء التحديد">
+              <X size={16} />
+            </button>
+          </div>
+        </div>
       )}
 
       <TaskModal

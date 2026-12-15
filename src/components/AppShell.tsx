@@ -4,10 +4,10 @@ import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Award,
   CalendarRange,
   Check,
   Download,
+  Info,
   LayoutDashboard,
   ListChecks,
   RotateCcw,
@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-slate-200 bg-white p-4 md:flex dark:border-slate-800 dark:bg-slate-900">
         <Link href="/" className="mb-8 flex items-center gap-3 px-2 pt-2">
           <span className="grid size-10 place-items-center rounded-xl bg-indigo-600 text-white">
-            <Award size={22} strokeWidth={3} />
+            <Check size={22} strokeWidth={3} />
           </span>
           <span>
             <span className="block text-lg font-bold leading-tight">{SITE.name}</span>
@@ -102,6 +102,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="space-y-1 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <Link
+            href="/about"
+            className={cn(
+              "btn w-full justify-start",
+              isActive("/about")
+                ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                : "btn-ghost"
+            )}
+          >
+            <Info size={18} /> حول المشروع
+          </Link>
           <ThemeToggle withLabel />
           <button onClick={onExport} className="btn btn-ghost w-full justify-start">
             <Download size={18} /> نسخة احتياطية
@@ -133,7 +144,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           {SITE.name}
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <Link href="/about" className="icon-btn" aria-label="حول المشروع">
+            <Info size={18} />
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="px-4 pb-28 pt-6 md:ps-64 md:pb-10">
@@ -145,6 +161,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               جارٍ التحميل…
             </div>
           )}
+          <footer className="mt-12 border-t border-slate-200 pt-6 text-center text-xs text-slate-400 dark:border-slate-800">
+            طُوّر بواسطة{" "}
+            <a
+              href={SITE.author.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+            >
+              {SITE.author.name}
+            </a>
+            {" · "}
+            <Link href="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+              حول المشروع
+            </Link>
+          </footer>
         </div>
       </main>
 

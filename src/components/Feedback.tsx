@@ -26,15 +26,22 @@ export interface ConfirmOptions {
 
 type ToastType = "success" | "error" | "info";
 
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastItem {
   id: string;
   message: string;
   type: ToastType;
+  action?: ToastAction;
 }
 
 interface FeedbackApi {
   confirm: (options: ConfirmOptions) => Promise<boolean>;
-  toast: (message: string, type?: ToastType) => void;
+  /** action: زر داخل الإشعار (مثل "تراجع") */
+  toast: (message: string, type?: ToastType, action?: ToastAction) => void;
 }
 
 const Ctx = createContext<FeedbackApi | null>(null);
@@ -74,10 +81,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   );
 
   const toast = useCallback(
-    (message: string, type: ToastType = "success") => {
+    (message: string, type: ToastType = "success", action?: ToastAction) => {
       const id = uid();
-      setToasts((t) => [...t.slice(-3), { id, message, type }]);
-      setTimeout(() => dismiss(id), type === "error" ? 5000 : 3000);
+      setToasts((t) => [...t.slice(-3), { id, message, type, action }]);
+      setTimeout(() => dismiss(id), action ? 7000 : type === "error" ? 5000 : 3000);
     },
     [dismiss]
   );
@@ -199,7 +206,7 @@ function Toasts({
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-20 z-[70] flex flex-col items-center gap-2 px-4 md:bottom-6"
+      className="pointer-events-none fixed inset-x-0 bottom-36 z-[70] flex flex-col items-center gap-2 px-4 md:bottom-24"
     >
       {toasts.map((t) => (
         <div
@@ -209,6 +216,17 @@ function Toasts({
         >
           <span className={TOAST_STYLE[t.type].cls}>{TOAST_STYLE[t.type].icon}</span>
           <span className="flex-1 text-sm font-medium">{t.message}</span>
+          {t.action && (
+            <button
+              onClick={() => {
+                t.action?.onClick();
+                onDismiss(t.id);
+              }}
+              className="cursor-pointer rounded-lg px-2.5 py-1 text-sm font-bold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+            >
+              {t.action.label}
+            </button>
+          )}
           <button
             onClick={() => onDismiss(t.id)}
             className="icon-btn size-6"

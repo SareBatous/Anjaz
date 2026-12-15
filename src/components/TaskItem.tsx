@@ -6,18 +6,27 @@ import type { Task } from "@/src/lib/types";
 import { cn, priorityMeta } from "@/src/lib/utils";
 import { useFeedback } from "./Feedback";
 
+interface Props {
+  task: Task;
+  onEdit: (t: Task) => void;
+  showDate?: boolean;
+  /** وضع التحديد المتعدد: الضغط على الصف يحدّده بدل التعديل */
+  selectMode?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (id: string) => void;
+}
+
 export function TaskItem({
   task,
   onEdit,
   showDate = false,
-}: {
-  task: Task;
-  onEdit: (t: Task) => void;
-  showDate?: boolean;
-}) {
-  const { plans, toggleTask, deleteTask } = useStore();
-  const plan = plans.find((p) => p.id === task.planId);
+  selectMode = false,
+  selected = false,
+  onToggleSelect,
+}: Props) {
+  const { plans, toggleTask, deleteTask, restoreTasks } = useStore();
   const { confirm, toast } = useFeedback();
+  const plan = plans.find((p) => p.id === task.planId);
   const pr = priorityMeta(task.priority);
 
   const onDelete = async () => {
@@ -29,32 +38,69 @@ export function TaskItem({
     });
     if (!ok) return;
     deleteTask(task.id);
-    toast("تم حذف المهمة");
+    toast("تم حذف المهمة", "success", {
+      label: "تراجع",
+      onClick: () => restoreTasks([task]),
+    });
   };
+
+  const select = () => onToggleSelect?.(task.id);
 
   return (
     <div
+      onClick={selectMode ? select : undefined}
+      onKeyDown={
+        selectMode
+          ? (e) => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                select();
+              }
+            }
+          : undefined
+      }
+      role={selectMode ? "checkbox" : undefined}
+      aria-checked={selectMode ? selected : undefined}
+      tabIndex={selectMode ? 0 : undefined}
       className={cn(
-        "group flex items-start gap-3 rounded-xl border border-transparent px-3 py-2.5 transition hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-800 dark:hover:bg-slate-800/40",
-        task.done && "opacity-60"
+        "flex items-start gap-3 rounded-xl border border-transparent px-3 py-2.5 transition",
+        selectMode
+          ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"
+          : "hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-800 dark:hover:bg-slate-800/40",
+        selected && "border-indigo-300! bg-indigo-50/70 dark:border-indigo-800! dark:bg-indigo-950/30",
+        task.done && !selectMode && "opacity-60"
       )}
     >
-      <button
-        onClick={() => toggleTask(task.id)}
-        aria-label={task.done ? "إلغاء الإنجاز" : "تحديد كمنجزة"}
-        aria-pressed={task.done}
-        className={cn(
-          "mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-md border-2 transition",
-          task.done
-            ? "border-indigo-600 bg-indigo-600 text-white"
-            : "border-slate-300 hover:border-indigo-500 dark:border-slate-600"
-        )}
-      >
-        {task.done && <Check size={14} strokeWidth={3} />}
-      </button>
+      {selectMode ? (
+        <span
+          aria-hidden
+          className={cn(
+            "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 transition",
+            selected
+              ? "border-indigo-600 bg-indigo-600 text-white"
+              : "border-slate-300 dark:border-slate-600"
+          )}
+        >
+          {selected && <Check size={13} strokeWidth={3} />}
+        </span>
+      ) : (
+        <button
+          onClick={() => toggleTask(task.id)}
+          aria-label={task.done ? "إلغاء الإنجاز" : "تحديد كمنجزة"}
+          aria-pressed={task.done}
+          className={cn(
+            "mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-md border-2 transition",
+            task.done
+              ? "border-indigo-600 bg-indigo-600 text-white"
+              : "border-slate-300 hover:border-indigo-500 dark:border-slate-600"
+          )}
+        >
+          {task.done && <Check size={14} strokeWidth={3} />}
+        </button>
+      )}
 
       <div className="min-w-0 flex-1">
-        <div className={cn("text-sm font-medium", task.done && "line-through")}>
+        <div className={cn("text-sm font-medium", task.done && "text-slate-400 line-through")}>
           {task.title}
         </div>
         {task.notes && (
@@ -77,24 +123,25 @@ export function TaskItem({
               <Clock size={12} /> {task.estimateMin} د
             </span>
           )}
-          {showDate && (
-            <span className="text-slate-400">{task.date}</span>
-          )}
+          {showDate && <span className="text-slate-400">{task.date}</span>}
         </div>
       </div>
 
-      <div className="flex shrink-0 gap-0.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-        <button onClick={() => onEdit(task)} className="icon-btn" aria-label="تعديل">
-          <Pencil size={15} />
-        </button>
-        <button
-          onClick={onDelete}
-          className="icon-btn hover:text-rose-600! dark:hover:text-rose-400!"
-          aria-label="حذف"
-        >
-          <Trash2 size={15} />
-        </button>
-      </div>
+      {/* أزرار التعديل والحذف ظاهرة دائماً (بدون الحاجة لـ hover) */}
+      {!selectMode && (
+        <div className="flex shrink-0 gap-0.5">
+          <button onClick={() => onEdit(task)} className="icon-btn" aria-label="تعديل">
+            <Pencil size={15} />
+          </button>
+          <button
+            onClick={onDelete}
+            className="icon-btn hover:bg-rose-50! hover:text-rose-600! dark:hover:bg-rose-950/40! dark:hover:text-rose-400!"
+            aria-label="حذف"
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
