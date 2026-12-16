@@ -11,7 +11,7 @@ export const SITE = {
     "مخطط مهام عربي: خطط أسبوعية وشهرية، مهام يومية، رسوم بيانية لتقدّمك، ومؤقّت تركيز بطريقة بومودورو.",
   // ضع رابط موقعك النهائي هنا أو في متغيّر البيئة NEXT_PUBLIC_SITE_URL على الاستضافة
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  themeColor: "#4f46e5",
+  themeColor: "#2563eb",
   author: {
     name: "ساري محمود باطوس",
     role: "مطوّر برمجيات ومختبر اختراق",

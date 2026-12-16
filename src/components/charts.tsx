@@ -40,7 +40,7 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c - (c * v) / 100}
-          className="stroke-indigo-600 transition-[stroke-dashoffset] duration-700 dark:stroke-indigo-400"
+          className="stroke-brand-600 transition-[stroke-dashoffset] duration-700 dark:stroke-brand-400"
         />
       </svg>
       <div className="absolute text-center">
@@ -54,7 +54,7 @@ export function ProgressRing({
 /* ---------- شريط تقدّم ---------- */
 export function ProgressBar({
   value,
-  color = "#6366f1",
+  color = "#2563eb",
   className,
 }: {
   value: number;
@@ -102,12 +102,12 @@ export function BarChart({
               <div
                 className={cn(
                   "relative w-full overflow-hidden rounded-t-md bg-slate-200 transition-all dark:bg-slate-800",
-                  d.date === today && "ring-2 ring-indigo-400/60"
+                  d.date === today && "ring-2 ring-brand-400/60"
                 )}
                 style={{ height: `${Math.max(totalH, d.total ? 6 : 2)}%` }}
               >
                 <div
-                  className="absolute inset-x-0 bottom-0 bg-indigo-600 transition-all duration-700 dark:bg-indigo-500"
+                  className="absolute inset-x-0 bottom-0 bg-brand-600 transition-all duration-700 dark:bg-brand-500"
                   style={{ height: `${doneH}%` }}
                 />
               </div>
@@ -124,7 +124,7 @@ export function BarChart({
             key={d.date}
             className={cn(
               "flex-1 text-center text-[10px] text-slate-500 dark:text-slate-400 sm:text-xs",
-              d.date === today && "font-bold text-indigo-600 dark:text-indigo-400"
+              d.date === today && "font-bold text-brand-600 dark:text-brand-400"
             )}
           >
             {dense
@@ -137,7 +137,7 @@ export function BarChart({
       </div>
       <div className="mt-3 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-indigo-600" /> منجز
+          <span className="size-2.5 rounded-sm bg-brand-600" /> منجز
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-slate-300 dark:bg-slate-700" /> إجمالي المهام
@@ -161,10 +161,10 @@ export function Heatmap({ counts, weeks = 12 }: { counts: Record<string, number>
     n === 0
       ? "bg-slate-100 dark:bg-slate-800"
       : n === 1
-        ? "bg-indigo-200 dark:bg-indigo-900"
+        ? "bg-brand-200 dark:bg-brand-900"
         : n === 2
-          ? "bg-indigo-400 dark:bg-indigo-700"
-          : "bg-indigo-600 dark:bg-indigo-500";
+          ? "bg-brand-400 dark:bg-brand-700"
+          : "bg-brand-600 dark:bg-brand-500";
 
   return (
     <div className="overflow-x-auto pb-1" dir="ltr">

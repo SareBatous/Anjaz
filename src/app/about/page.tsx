@@ -42,7 +42,7 @@ function Section({
   return (
     <section className="card p-6">
       <h2 className="mb-4 flex items-center gap-3 text-lg font-bold">
-        <span className="grid size-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300">
+        <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300">
           {icon}
         </span>
         {title}
@@ -99,11 +99,11 @@ export default function AboutPage() {
       <div className="space-y-6">
         {/* بطاقة المطوّر */}
         <section className="card relative overflow-hidden p-6 sm:p-8">
-          <div className="pointer-events-none absolute -start-16 -top-16 size-56 rounded-full bg-indigo-500/10 blur-2xl" />
+          <div className="pointer-events-none absolute -start-16 -top-16 size-56 rounded-full bg-brand-500/10 blur-2xl" />
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
            
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">عن المطوّر</p>
+              <p className="text-xs font-medium text-brand-600 dark:text-brand-400">عن المطوّر</p>
               <h2 className="mt-1 text-2xl font-bold">{SITE.author.name}</h2>
               <p className="mt-1 text-sm font-medium text-slate-600 dark:text-slate-300">
                 {SITE.author.role}
@@ -139,7 +139,7 @@ export default function AboutPage() {
                 key={f.title}
                 className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"
               >
-                <span className="mt-0.5 text-indigo-600 dark:text-indigo-400">{f.icon}</span>
+                <span className="mt-0.5 text-brand-600 dark:text-brand-400">{f.icon}</span>
                 <div>
                   <div className="text-sm font-bold">{f.title}</div>
                   <div className="mt-0.5 text-xs leading-6 text-slate-500 dark:text-slate-400">

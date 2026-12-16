@@ -125,7 +125,7 @@ export const priorityRank: Record<Priority, number> = {
 };
 
 export const PLAN_COLORS = [
-  "#6366f1",
+  "#2563eb",
   "#0ea5e9",
   "#10b981",
   "#f59e0b",
@@ -134,3 +134,28 @@ export const PLAN_COLORS = [
   "#8b5cf6",
   "#14b8a6",
 ];
+
+/* ---------- الامتحانات ---------- */
+
+/** عدد الأيام المتبقية حتى تاريخ معيّن (سالب إن كان قد مضى) */
+export const daysUntil = (date: string, today = todayStr()) => diffDays(today, date);
+
+/** ألوان العدّاد حسب قرب الموعد: أحمر (≤3)، برتقالي (≤7)، أزرق، رمادي للمنتهي */
+export function examTone(days: number) {
+  if (days < 0)
+    return "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400";
+  if (days <= 3)
+    return "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300";
+  if (days <= 7)
+    return "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300";
+  return "bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300";
+}
+
+/** نص العدّاد: الرقم الكبير والوحدة تحته */
+export function countdownParts(days: number): { big: string; unit: string } {
+  if (days === 0) return { big: "اليوم", unit: "" };
+  if (days === 1) return { big: "غداً", unit: "" };
+  if (days === 2) return { big: "2", unit: "يومان" };
+  if (days < 0) return { big: String(Math.abs(days)), unit: "يوم مضى" };
+  return { big: String(days), unit: days <= 10 ? "أيام" : "يوماً" };
+}

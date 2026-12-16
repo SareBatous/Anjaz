@@ -25,6 +25,16 @@ export interface Task {
   createdAt: string;
 }
 
+export interface Exam {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  notes: string;
+  createdAt: string;
+}
+
+export type ExamInput = Omit<Exam, "id" | "createdAt">;
+
 export type PlanInput = Omit<Plan, "id" | "createdAt" | "endDate">;
 export type TaskInput = Omit<Task, "id" | "done" | "completedDate" | "createdAt">;
 
@@ -32,4 +42,5 @@ export interface AppData {
   plans: Plan[];
   tasks: Task[];
   focus: Record<string, number>; // عدد جلسات التركيز لكل يوم
+  exams: Exam[];
 }

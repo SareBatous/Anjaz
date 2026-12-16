@@ -34,6 +34,7 @@ import { EmptyState, PageHeader, StatCard } from "@/src/components/ui";
 import { TaskItem } from "@/src/components/TaskItem";
 import { TaskModal } from "@/src/components/TaskModal";
 import { PlanModal } from "@/src/components/PlanModal";
+import { ExamsWidget } from "@/src/components/ExamsWidget";
 
 export default function DashboardPage() {
   const { tasks, plans, focus, loadSample } = useStore();
@@ -111,7 +112,7 @@ export default function DashboardPage() {
           value={`${todayStat.done}/${todayStat.total}`}
           hint={todayStat.total ? `${pct(todayStat.done, todayStat.total)}% منجز` : "لا توجد مهام"}
           icon={<CheckCircle2 size={22} />}
-          tone="indigo"
+          tone="brand"
         />
         <StatCard
           label="إنجاز آخر 7 أيام"
@@ -136,12 +137,14 @@ export default function DashboardPage() {
         />
       </div>
 
+      <ExamsWidget />
+
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* مهام اليوم */}
         <section className="card p-5 lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-bold">مهام اليوم</h2>
-            <Link href="/tasks" className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link href="/tasks" className="text-sm text-brand-600 hover:underline dark:text-brand-400">
               كل المهام
             </Link>
           </div>
@@ -202,7 +205,7 @@ export default function DashboardPage() {
         <section className="card p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-bold">الخطط النشطة</h2>
-            <Link href="/plans" className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link href="/plans" className="text-sm text-brand-600 hover:underline dark:text-brand-400">
               كل الخطط
             </Link>
           </div>

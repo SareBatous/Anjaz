@@ -79,16 +79,16 @@ export function StatCard({
   value,
   hint,
   icon,
-  tone = "indigo",
+  tone = "brand",
 }: {
   label: string;
   value: ReactNode;
   hint?: string;
   icon: ReactNode;
-  tone?: "indigo" | "emerald" | "amber" | "sky";
+  tone?: "brand" | "emerald" | "amber" | "sky";
 }) {
   const tones = {
-    indigo: "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300",
+    brand: "bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300",
     emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300",
     amber: "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300",
     sky: "bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300",

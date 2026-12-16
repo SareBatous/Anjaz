@@ -137,7 +137,7 @@ function TaskForm({
               className={cn(
                 "flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm transition",
                 priority === p.value
-                  ? "border-indigo-500 bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                  ? "border-brand-500 bg-brand-50 font-medium text-brand-700 dark:bg-brand-950/50 dark:text-brand-300"
                   : "border-slate-300 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
               )}
             >

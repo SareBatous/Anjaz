@@ -5,6 +5,7 @@ import { SITE } from "@/src/lib/site";
 import { StoreProvider } from "@/src/lib/store";
 import { AppShell } from "@/src/components/AppShell";
 import { FeedbackProvider } from "@/src/components/Feedback";
+import { PwaProvider } from "@/src/components/PwaProvider";
 
 const font = Tajawal({
   subsets: ["arabic", "latin"],
@@ -50,6 +51,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+        <PwaProvider />
         <StoreProvider>
           <FeedbackProvider>
             <AppShell>{children}</AppShell>

@@ -67,7 +67,7 @@ export function TaskItem({
         selectMode
           ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"
           : "hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-800 dark:hover:bg-slate-800/40",
-        selected && "border-indigo-300! bg-indigo-50/70 dark:border-indigo-800! dark:bg-indigo-950/30",
+        selected && "border-brand-300! bg-brand-50/70 dark:border-brand-800! dark:bg-brand-950/30",
         task.done && !selectMode && "opacity-60"
       )}
     >
@@ -77,7 +77,7 @@ export function TaskItem({
           className={cn(
             "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 transition",
             selected
-              ? "border-indigo-600 bg-indigo-600 text-white"
+              ? "border-brand-600 bg-brand-600 text-white"
               : "border-slate-300 dark:border-slate-600"
           )}
         >
@@ -91,8 +91,8 @@ export function TaskItem({
           className={cn(
             "mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-md border-2 transition",
             task.done
-              ? "border-indigo-600 bg-indigo-600 text-white"
-              : "border-slate-300 hover:border-indigo-500 dark:border-slate-600"
+              ? "border-brand-600 bg-brand-600 text-white"
+              : "border-slate-300 hover:border-brand-500 dark:border-slate-600"
           )}
         >
           {task.done && <Check size={14} strokeWidth={3} />}

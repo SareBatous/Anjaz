@@ -144,7 +144,7 @@ function ConfirmDialog({
             "mx-auto mb-4 grid size-12 place-items-center rounded-full",
             danger
               ? "bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400"
-              : "bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"
+              : "bg-brand-100 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400"
           )}
         >
           {danger ? <AlertTriangle size={24} /> : <Info size={24} />}
@@ -167,7 +167,7 @@ function ConfirmDialog({
               "btn text-white shadow-sm",
               danger
                 ? "bg-rose-600 hover:bg-rose-500 active:bg-rose-700"
-                : "bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700"
+                : "bg-brand-600 hover:bg-brand-500 active:bg-brand-700"
             )}
             onClick={() => onClose(true)}
           >
@@ -222,7 +222,7 @@ function Toasts({
                 t.action?.onClick();
                 onDismiss(t.id);
               }}
-              className="cursor-pointer rounded-lg px-2.5 py-1 text-sm font-bold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+              className="cursor-pointer rounded-lg px-2.5 py-1 text-sm font-bold text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50"
             >
               {t.action.label}
             </button>

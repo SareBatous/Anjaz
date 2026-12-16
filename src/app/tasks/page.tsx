@@ -40,7 +40,7 @@ function Chip({
       className={cn(
         "cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition",
         active
-          ? "bg-indigo-600 text-white"
+          ? "bg-brand-600 text-white"
           : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
       )}
     >
@@ -245,7 +245,7 @@ export default function TasksPage() {
                   <h2
                     className={cn(
                       "text-sm font-bold",
-                      date === today && "text-indigo-600 dark:text-indigo-400",
+                      date === today && "text-brand-600 dark:text-brand-400",
                       date < today && "text-slate-500"
                     )}
                   >
@@ -257,7 +257,7 @@ export default function TasksPage() {
                   {selectMode && (
                     <button
                       onClick={() => toggleMany(ids, !dayAll)}
-                      className="cursor-pointer text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="cursor-pointer text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
                     >
                       {dayAll ? "إلغاء تحديد اليوم" : "تحديد اليوم"}
                     </button>

@@ -11,6 +11,8 @@ import {
 } from "react";
 import type {
   AppData,
+  Exam,
+  ExamInput,
   Plan,
   PlanInput,
   Priority,
@@ -20,7 +22,11 @@ import type {
 import { addDays, planEndDate, todayStr, uid } from "./utils";
 
 const KEY = "flow-planner-v1";
-const EMPTY: AppData = { plans: [], tasks: [], focus: {} };
+// مدى البيانات التجريبية: عدد الأيام الماضية والقادمة (اليوم يُحسب دائماً)
+const SAMPLE_PAST_DAYS = 6;
+const SAMPLE_FUTURE_DAYS = 0;
+
+const EMPTY: AppData = { plans: [], tasks: [], focus: {}, exams: [] };
 
 interface Store extends AppData {
   ready: boolean;
@@ -34,6 +40,10 @@ interface Store extends AppData {
   restoreTasks: (tasks: Task[]) => void;
   completeTasks: (ids: string[]) => void;
   toggleTask: (id: string) => void;
+  addExam: (input: ExamInput) => void;
+  updateExam: (id: string, input: ExamInput) => void;
+  deleteExam: (id: string) => void;
+  restoreExam: (exam: Exam) => void;
   addFocusSession: () => void;
   exportJSON: () => string;
   importJSON: (raw: string) => boolean;
@@ -52,7 +62,11 @@ export function useStore() {
 function isValid(d: unknown): d is AppData {
   if (!d || typeof d !== "object") return false;
   const x = d as Partial<AppData>;
-  return Array.isArray(x.plans) && Array.isArray(x.tasks);
+  return (
+    Array.isArray(x.plans) &&
+    Array.isArray(x.tasks) &&
+    (x.exams === undefined || Array.isArray(x.exams))
+  );
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -176,6 +190,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const addExam = useCallback((input: ExamInput) => {
+    const exam: Exam = { ...input, id: uid(), createdAt: new Date().toISOString() };
+    setData((d) => ({ ...d, exams: [exam, ...d.exams] }));
+  }, []);
+
+  const updateExam = useCallback((id: string, input: ExamInput) => {
+    setData((d) => ({
+      ...d,
+      exams: d.exams.map((e) => (e.id === id ? { ...e, ...input } : e)),
+    }));
+  }, []);
+
+  const deleteExam = useCallback((id: string) => {
+    setData((d) => ({ ...d, exams: d.exams.filter((e) => e.id !== id) }));
+  }, []);
+
+  // إرجاع امتحان محذوف (للتراجع)
+  const restoreExam = useCallback((exam: Exam) => {
+    setData((d) =>
+      d.exams.some((e) => e.id === exam.id) ? d : { ...d, exams: [exam, ...d.exams] }
+    );
+  }, []);
+
   const addFocusSession = useCallback(() => {
     const day = todayStr();
     setData((d) => ({
@@ -219,7 +256,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       type: "month",
       startDate: addDays(today, -14),
       endDate: planEndDate(addDays(today, -14), "month"),
-      color: "#6366f1",
+      color: "#2563eb",
       createdAt: now,
     };
 
@@ -242,7 +279,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
 
     const tasks: Task[] = [];
-    for (let i = -2; i <= 0; i++) {
+    for (let i = -SAMPLE_PAST_DAYS; i <= SAMPLE_FUTURE_DAYS; i++) {
       const date = addDays(today, i);
       daily.forEach((item, k) => {
         const done = date < today ? rnd() > 0.28 : date === today && k === 0;
@@ -265,6 +302,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       plans: [weekPlan, monthPlan],
       tasks,
       focus: { [addDays(today, -2)]: 2, [addDays(today, -1)]: 3, [today]: 1 },
+      exams: [
+        { id: uid(), title: "امتحان الفيزياء", date: addDays(today, 9), notes: "الفصول 3 إلى 6", createdAt: now },
+        { id: uid(), title: "امتحان البرمجة", date: addDays(today, 24), notes: "", createdAt: now },
+      ],
     });
   }, []);
 
@@ -282,6 +323,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       restoreTasks,
       completeTasks,
       toggleTask,
+      addExam,
+      updateExam,
+      deleteExam,
+      restoreExam,
       addFocusSession,
       exportJSON,
       importJSON,
@@ -301,6 +346,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       restoreTasks,
       completeTasks,
       toggleTask,
+      addExam,
+      updateExam,
+      deleteExam,
+      restoreExam,
       addFocusSession,
       exportJSON,
       importJSON,
