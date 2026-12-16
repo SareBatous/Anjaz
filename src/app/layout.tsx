@@ -6,7 +6,7 @@ import { StoreProvider } from "@/src/lib/store";
 import { AppShell } from "@/src/components/AppShell";
 import { FeedbackProvider } from "@/src/components/Feedback";
 import { PwaProvider } from "@/src/components/PwaProvider";
-
+import { Analytics } from "@vercel/analytics/next";
 const font = Tajawal({
   subsets: ["arabic", "latin"],
   weight: ["300", "400", "500", "700"],
@@ -57,6 +57,7 @@ export default function RootLayout({
             <AppShell>{children}</AppShell>
           </FeedbackProvider>
         </StoreProvider>
+         <Analytics />
       </body>
     </html>
   );
